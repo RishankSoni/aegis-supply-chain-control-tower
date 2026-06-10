@@ -1,0 +1,14 @@
+component,alt_name,region,lead_days,cost_delta_pct,ppap_status
+Power semiconductors,SilarTech,South Korea,21,6,APPROVED
+Power semiconductors,RhineSemi,Germany,28,11,PRE_QUALIFIED
+Power semiconductors,MeridianChip,USA,30,13,UNQUALIFIED
+Li-ion battery cells,PowerCell US,USA,30,14,PRE_QUALIFIED
+Li-ion battery cells,K-Volt,South Korea,24,9,APPROVED
+High-grade steel,NordSteel,Sweden,18,9,APPROVED
+High-grade steel,TataAlloy,India,22,3,UNQUALIFIED
+Wiring harnesses,VinFast Components,Vietnam,16,4,PRE_QUALIFIED
+Wiring harnesses,BajajWire,India,19,2,APPROVED
+Rare-earth magnets,NordSteel,Sweden,26,18,UNQUALIFIED
+Rare-earth magnets,TataAlloy,India,24,12,PRE_QUALIFIED
+Display modules,CieloModules,Mexico,20,7,APPROVED
+Aluminium castings,RhineCast GmbH,Germany,17,8,APPROVED

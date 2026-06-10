@@ -1,0 +1,8 @@
+# AEGIS backend dependencies
+# Minimum versions; newer releases work fine. Tested on the versions in comments.
+fastapi>=0.115        # tested 0.136.3
+uvicorn[standard]>=0.30   # tested 0.49.0
+pandas>=2.2           # tested 3.0.2
+numpy>=1.26           # tested 2.4.4
+scikit-learn>=1.5     # tested 1.8.0
+scipy>=1.11           # tested 1.17.1

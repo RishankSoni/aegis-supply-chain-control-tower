@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AEGIS — Risk & Sourcing Control Tower</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
+  :root{
+    --navy:#0B1F33; --steel:#12304D; --teal:#00A896; --mint:#2EC4B6;
+    --ice:#CDE7F0; --slate:#7E97AB; --paper:#F4F7F9; --white:#FFFFFF;
+    --amber:#F4A259; --coral:#E5564E; --green:#3CA776; --line:rgba(205,231,240,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--ice);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 26px 60px}
+  header{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .logo{width:46px;height:46px;border-radius:50%;background:var(--teal);display:grid;place-items:center;flex-shrink:0}
+  .logo svg{width:24px;height:24px}
+  .brand h1{font-family:'Playfair Display',serif;font-size:30px;color:#fff;letter-spacing:1px;line-height:1}
+  .brand p{font-size:12px;color:var(--mint);letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-weight:600}
+  .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate);font-weight:600}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(60,167,118,.5)}70%{box-shadow:0 0 0 9px rgba(60,167,118,0)}100%{box-shadow:0 0 0 0 rgba(60,167,118,0)}}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .kpi{background:var(--steel);border-radius:14px;padding:16px 18px;border:1px solid var(--line);position:relative;overflow:hidden}
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--slate);font-weight:600}
+  .kpi .val{font-family:'Playfair Display',serif;font-size:34px;color:#fff;margin-top:6px;line-height:1}
+  .kpi .sub{font-size:11.5px;color:var(--slate);margin-top:6px}
+  .kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+  h2.sec{font-family:'Playfair Display',serif;font-size:21px;color:#fff;margin:6px 0 4px}
+  .sec-sub{font-size:13px;color:var(--slate);margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+  .panel{background:var(--steel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .panel.detail{overflow-y:auto;max-height:82vh}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--slate);font-weight:700;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid rgba(205,231,240,.06);vertical-align:middle}
+  tr.row{cursor:pointer;transition:background .15s}
+  tr.row:hover{background:rgba(0,168,150,.08)}
+  tr.row.sel{background:rgba(0,168,150,.14);box-shadow:inset 3px 0 0 var(--teal)}
+  .sup{font-weight:600;color:#fff}
+  .meta{font-size:11px;color:var(--slate);margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:5px 11px;border-radius:20px}
+  .ring{width:34px;height:34px}
+  .risk-num{font-variant-numeric:tabular-nums}
+  .detail h3{font-family:'Playfair Display',serif;color:#fff;font-size:19px}
+  .detail .where{font-size:12px;color:var(--slate);margin:2px 0 6px}
+  .factor{margin:9px 0}
+  .factor .ftop{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+  .factor .fname{color:var(--ice)}
+  .factor .fval{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+  .track{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+  .fill{height:100%;border-radius:5px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .reco{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .reco .rlbl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);font-weight:700;margin-bottom:10px}
+  .alt{display:flex;align-items:center;gap:12px;background:var(--navy);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:9px}
+  .alt .score{font-family:'Playfair Display',serif;font-size:24px;color:var(--mint);width:48px;text-align:center}
+  .alt .ainfo{flex:1}
+  .alt .aname{font-weight:600;color:#fff;font-size:13.5px}
+  .alt .ameta{font-size:11px;color:var(--slate);margin-top:2px}
+  .alt .delta{font-size:11.5px;font-weight:700;color:var(--green)}
+  .best{box-shadow:inset 3px 0 0 var(--green)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:var(--navy);border:none;font-weight:700;font-size:12.5px;padding:10px 16px;border-radius:9px;cursor:pointer;margin-top:6px;font-family:inherit}
+  .btn:hover{background:var(--mint)}
+  .btn svg{width:15px;height:15px}
+  .fc{background:var(--navy);border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:14px}
+  .fc .fct{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
+  .fc svg{width:100%;height:70px;display:block}
+  .fc .acc{font-size:11px;color:var(--slate);margin-top:8px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--green);color:#04261a;font-weight:700;font-size:13px;padding:13px 22px;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.4);transition:transform .4s;z-index:50}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .legend{display:flex;gap:16px;margin-top:14px;font-size:11px;color:var(--slate);flex-wrap:wrap}
+  .ld{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+  .formula{font-family:ui-monospace,monospace;font-size:11px;color:var(--mint);background:var(--navy);border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-top:10px;display:inline-block}
+  footer{margin-top:30px;font-size:11px;color:var(--slate);text-align:center;line-height:1.6}
+  .err{background:rgba(229,86,78,.15);border:1px solid var(--coral);color:#ffd2cf;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:18px}
+  .tabs{display:flex;gap:8px;margin-bottom:22px}
+  .tab{background:var(--steel);border:1px solid var(--line);color:var(--slate);font-family:inherit;font-size:13px;font-weight:600;padding:10px 18px;border-radius:9px;cursor:pointer}
+  .tab.active{background:var(--teal);color:var(--navy);border-color:var(--teal)}
+  .cpk-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+  .histo{display:flex;align-items:flex-end;gap:2px;height:90px;margin:6px 0}
+  .histo .hb{flex:1;background:var(--teal);border-radius:2px 2px 0 0;min-height:1px}
+  .specline{font-size:11px;color:var(--slate);display:flex;justify-content:space-between;margin-top:4px}
+  .reco-box{background:var(--navy);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:9px;padding:11px 13px;margin-top:12px;font-size:12.5px;color:var(--ice);line-height:1.45}
+  .explain-btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:var(--navy);
+    border:none;font-weight:700;font-size:13px;padding:10px 16px;border-radius:9px;
+    cursor:pointer;margin:8px 0;font-family:inherit;width:100%;justify-content:center;
+    transition:background .15s,opacity .15s}
+  .explain-btn:hover{background:var(--mint)}
+  .explain-btn:disabled{opacity:0.6;cursor:default}
+  .explain-btn svg{width:16px;height:16px;flex-shrink:0}
+  .briefing{margin-top:12px;background:var(--navy);border:1px solid rgba(46,196,182,.25);
+    border-radius:11px;padding:14px 16px;font-size:13px;color:var(--ice);line-height:1.65;
+    white-space:pre-wrap;min-height:48px;position:relative}
+  .briefing .bhead{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--mint);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .briefing .bhead svg{width:13px;height:13px}
+  .cursor{display:inline-block;width:2px;height:13px;background:var(--mint);
+    margin-left:2px;vertical-align:text-bottom;animation:blink .7s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  .dtype{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(205,231,240,.06)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z" fill="#0B1F33"/></svg></div>
+    <div class="brand"><h1>AEGIS</h1><p>Risk &amp; Sourcing Control Tower</p></div>
+    <div class="live"><span class="dot"></span> <span id="livetxt">connecting to API…</span></div>
+  </header>
+
+  <div id="err"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="sc" onclick="showTab('sc')">Supply Chain Resilience</button>
+    <button class="tab" data-tab="mfg" onclick="showTab('mfg')">Smart Manufacturing</button>
+  </div>
+
+  <!-- ============ PILLAR 1+2: SUPPLY CHAIN ============ -->
+  <div id="tab-sc">
+  <div class="kpis" id="kpis"></div>
+
+  <h2 class="sec">Supplier Risk Register</h2>
+  <p class="sec-sub">Risk index computed live by the backend engine. Click a supplier to load its risk decomposition, an 8-week ML lead-time forecast, and AEGIS-ranked alternate sources.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <table><thead><tr><th>Supplier</th><th>Component / Region</th><th>Risk Index</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+      <div class="legend">
+        <span><span class="ld" style="background:var(--coral)"></span>High (70+)</span>
+        <span><span class="ld" style="background:var(--amber)"></span>Watch (45–69)</span>
+        <span><span class="ld" style="background:var(--green)"></span>Resilient (&lt;45)</span>
+      </div>
+      <div class="formula" id="formula">risk = …</div>
+    </div>
+    <div class="panel detail" id="detail">
+      <h3>Select a supplier</h3>
+      <p class="where">Click any row to drill in.</p>
+    </div>
+  </div>
+  </div>
+
+  <!-- ============ PILLAR 3: MANUFACTURING ============ -->
+  <div id="tab-mfg" style="display:none">
+  <div class="kpis" id="mkpis"></div>
+
+  <h2 class="sec">Production Line Capability</h2>
+  <p class="sec-sub">Cp/Cpk process-capability indices and computer-vision defect rates computed live from production measurements. Click a line for its measurement distribution and AI recommendation.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <table><thead><tr><th>Line / Part</th><th>Cp</th><th>Cpk</th><th>Vision defects</th><th>Status</th></tr></thead>
+      <tbody id="mrows"></tbody></table>
+      <div class="legend">
+        <span><span class="ld" style="background:var(--green)"></span>Capable (Cpk ≥ 1.33)</span>
+        <span><span class="ld" style="background:var(--amber)"></span>Marginal (1.0–1.33)</span>
+        <span><span class="ld" style="background:var(--coral)"></span>Not capable (&lt;1.0)</span>
+      </div>
+    </div>
+    <div class="panel detail" id="mdetail">
+      <h3>Select a line</h3>
+      <p class="where">Click any row to drill in.</p>
+    </div>
+  </div>
+  </div>
+
+  <footer>
+    Working prototype · ET AutoTech Hackathon 2026 · Theme 1<br/>
+    Risk index, ML forecast, and alternate-source ranking are computed live by the Python/FastAPI backend from the supplier dataset.
+  </footer>
+</div>
+<div class="toast" id="toast">✓ Draft requisition created in ERP — awaiting procurement approval</div>
+
+<script>
+const API = (location.origin.startsWith("http") ? location.origin : "http://localhost:8000");
+const band = r => r>=70 ? {c:'var(--coral)',t:'HIGH'} : r>=45 ? {c:'var(--amber)',t:'WATCH'} : {c:'var(--green)',t:'OK'};
+
+function ring(r){
+  const b=band(r), C=2*Math.PI*14, off=C*(1-r/100);
+  return `<svg class="ring" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
+    <circle cx="18" cy="18" r="14" fill="none" stroke="${b.c}" stroke-width="4" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 18 18)"/>
+    <text x="18" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${Math.round(r)}</text></svg>`;
+}
+
+async function api(path, opts){
+  const r = await fetch(API+path, opts);
+  if(!r.ok) throw new Error(path+" → "+r.status);
+  return r.json();
+}
+
+async function boot(){
+  try{
+    const [health, port, sups] = await Promise.all([
+      api("/api/health"), api("/api/portfolio"), api("/api/suppliers")
+    ]);
+    document.getElementById("livetxt").textContent = "LIVE · API connected";
+    const w = health.weights;
+    document.getElementById("formula").textContent =
+      `risk = ${w.geo}·geo + ${w.lead_vol}·leadVol + ${w.single_source}·singleSource + ${w.financial}·financial + ${w.commodity}·commodity`;
+
+    renderKpis(port);
+    renderRows(sups);
+    // auto-select riskiest
+    if(sups.length) select(sups[0].supplier_id);
+  }catch(e){
+    document.getElementById("err").innerHTML =
+      `<div class="err"><b>Cannot reach the AEGIS API.</b> Start the backend first:
+       <code>cd backend &amp;&amp; uvicorn app:app --port 8000</code> — then reload. (${e.message})</div>`;
+    document.getElementById("livetxt").textContent = "API offline";
+  }
+}
+
+function renderKpis(p){
+  const cards=[
+    {lbl:"Suppliers monitored", val:p.suppliers_monitored, sub:"tier-1 → tier-3 in graph", bar:"var(--teal)"},
+    {lbl:"High-risk · act now", val:p.high_risk, sub:"risk index ≥ 70", bar:"var(--coral)"},
+    {lbl:"Single-source exposure", val:p.single_source_exposed, sub:"no qualified backup", bar:"var(--amber)"},
+    {lbl:"Network risk index", val:p.network_risk_index, sub:"spend-weighted · target <45", bar:band(p.network_risk_index).c},
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(k=>`
+    <div class="kpi"><div class="bar" style="background:${k.bar}"></div>
+    <div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join("");
+}
+
+function renderRows(sups){
+  document.getElementById("rows").innerHTML = sups.map(s=>{
+    const b=band(s.risk_index);
+    const ovr = s.override_active
+      ? `<div class="meta" style="color:var(--coral);font-weight:700;margin-top:3px" title="Non-compensatory override: a critical single-point-of-failure factor is driving this score">⚡ ${s.override_driver==='geo'?'geo-critical':'sole-source'}</div>` : '';
+    return `<tr class="row" data-id="${s.supplier_id}" onclick="select('${s.supplier_id}')">
+      <td><div class="sup">${s.name}</div><div class="meta">${s.single_source_score>=80?'⚠ single-source':'multi-qualified'}</div></td>
+      <td>${s.component}<div class="meta">📍 ${s.region}</div></td>
+      <td><span class="pill" style="background:rgba(255,255,255,.04);color:${b.c}">${ring(s.risk_index)}<span class="risk-num">${s.risk_index}</span></span></td>
+      <td><span style="color:${b.c};font-weight:700;font-size:11px">${b.t}</span>${ovr}</td></tr>`;
+  }).join("");
+}
+
+function sparkline(hist, fc, lo, hi){
+  const all=[...hist, ...fc, ...(lo||[]), ...(hi||[])];
+  const mn=Math.min(...all), mx=Math.max(...all), W=300,H=60;
+  const x=i=>i/(hist.length+fc.length-1)*W, y=v=>H-((v-mn)/((mx-mn)||1))*H;
+  const hp=hist.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  const fp=fc.map((v,i)=>`${x(hist.length-1+i)},${y(v)}`).join(" ");
+  let bandPoly="";
+  if(lo&&hi){
+    const top=hi.map((v,i)=>`${x(hist.length-1+i)},${y(v)}`);
+    const bot=lo.map((v,i)=>`${x(hist.length-1+i)},${y(v)}`).reverse();
+    bandPoly=`<polygon points="${[...top,...bot].join(" ")}" fill="var(--amber)" opacity="0.15"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    ${bandPoly}
+    <polyline points="${hp}" fill="none" stroke="var(--slate)" stroke-width="2"/>
+    <polyline points="${fp}" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-dasharray="4 3"/>
+  </svg>`;
+}
+
+async function select(id){
+  document.querySelectorAll("tr.row").forEach(x=>x.classList.toggle("sel", x.dataset.id===id));
+  const det=document.getElementById("detail");
+  det.innerHTML = `<h3>Loading…</h3>`;
+  const d = await api("/api/suppliers/"+id);
+  const colors={'Geopolitical exposure':'var(--coral)','Lead-time volatility':'var(--amber)',
+    'Single-source dependency':'var(--coral)','Financial health risk':'var(--teal)','Commodity price risk':'var(--amber)'};
+  const showAlts = d.alternates && d.alternates.length>0;
+  det.innerHTML = `
+    <h3>${d.name}</h3>
+    <p class="where">${d.component} · 📍 ${d.region} · OTD ${d.on_time_delivery_pct}% · risk <b style="color:${band(d.risk_index).c}">${d.risk_index}/100</b>
+      ${d.override_active ? `<span style="font-size:11px;font-weight:700;color:var(--coral);margin-left:8px">⚡ ${d.override_driver==='geo'?'geo-critical':'sole-source'} override</span>` : ''}
+    </p>
+    <button class="explain-btn" id="explain-btn-${id}" onclick="explainRisk('${id}')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Explain this risk with AI
+    </button>
+    <div id="briefing-box"></div>
+    <div style="border-top:1px solid var(--line);margin:12px 0 8px"></div>
+    ${d.factors.map(f=>`<div class="factor"><div class="ftop"><span class="fname">${f.name}</span>
+      <span class="fval">${f.score} <span style="color:var(--slate);font-weight:400">→ ${f.contribution} pts</span></span></div>
+      <div class="track"><div class="fill" style="width:0;background:${colors[f.name]||'var(--teal)'}" data-w="${f.score}"></div></div></div>`).join("")}
+    <div class="fc" id="fcbox"><div class="fct"><span>⟳ Loading 8-week ML forecast…</span></div></div>
+    ${showAlts?`<div class="reco"><div class="rlbl">AEGIS-ranked alternate sources <span style="color:var(--slate);font-weight:400;text-transform:none;letter-spacing:0">· PPAP-aware</span></div>
+      ${d.alternates.map((a,i)=>{
+        const pc = a.ppap_status==='APPROVED'?'var(--green)':a.ppap_status==='PRE_QUALIFIED'?'var(--amber)':'var(--coral)';
+        const ttq = a.ttq_weeks>0?` · TTQ ${a.ttq_weeks}w`:'';
+        return `<div class="alt ${i===0?'best':''}">
+        <div class="score">${a.resilience_score}</div>
+        <div class="ainfo"><div class="aname">${a.alt_name}
+          <span style="font-size:10px;font-weight:700;color:${pc};border:1px solid ${pc};border-radius:4px;padding:1px 5px;margin-left:6px">${a.ppap_status.replace('_',' ')}</span></div>
+          <div class="ameta">📍 ${a.region} · lead ${a.lead_days}d${ttq} · cost +${a.cost_delta_pct}%</div></div>
+        <div class="delta">▼ ${a.risk_reduction} risk</div></div>`;
+      }).join("")}
+      <button class="btn" onclick="pushERP('${id}')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#0B1F33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Create draft requisition (needs approval)</button></div>`:''}`;
+  window._lastSupplierData = d;
+  requestAnimationFrame(()=>setTimeout(()=>det.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"),60));
+  loadForecast(id);
+}
+
+// ── AI RISK BRIEFING (streaming) ─────────────────────────────────────────────
+async function explainRisk(id) {
+  const d = window._lastSupplierData;
+  if (!d || d.supplier_id !== id) { alert("Data not ready — please wait a moment and try again."); return; }
+  const box = document.getElementById("briefing-box");
+  if (!box) return;
+
+  const btn = document.getElementById("explain-btn-"+id);
+  if (btn) { btn.disabled = true; btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4V2m0 20v-2m8-8h2M2 12H0m13.66-5.66l1.42-1.42M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M6.34 6.34L4.93 4.93" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Generating briefing…`; }
+
+  // build the analyst prompt from live data
+  const factors = d.factors.map(f=>`  • ${f.name}: ${f.score}/100 (contributes ${f.contribution} pts)`).join("\n");
+  const topAlt = d.alternates && d.alternates[0];
+  const altLine = topAlt
+    ? `Top recommended alternate: ${topAlt.alt_name} (${topAlt.region}), PPAP status: ${topAlt.ppap_status}, TTQ: ${topAlt.ttq_weeks} weeks, resilience score: ${topAlt.resilience_score}, risk reduction: ${topAlt.risk_reduction} points, cost delta: +${topAlt.cost_delta_pct}%, lead time: ${topAlt.lead_days} days.`
+    : "No alternate sources available.";
+
+  const prompt = `You are AEGIS, an AI supply-chain risk analyst for an automotive manufacturer.
+Write a concise, professional risk briefing for a procurement officer about the following supplier.
+Be direct, specific, and actionable. Do not use bullet points — write in short, clear paragraphs.
+Keep the total response under 200 words.
+
+SUPPLIER: ${d.name}
+COMPONENT: ${d.component}
+REGION: ${d.region}
+OVERALL RISK INDEX: ${d.risk_index}/100 (band: ${d.band})
+ON-TIME DELIVERY: ${d.on_time_delivery_pct}%
+${d.override_active ? `⚠ NON-COMPENSATORY OVERRIDE ACTIVE: the ${d.override_driver} factor is a single point of failure that cannot be averaged away by other metrics.` : ""}
+
+RISK FACTOR BREAKDOWN:
+${factors}
+
+${altLine}
+
+Write the briefing now. Start with the single most critical risk. End with a concrete recommended action referencing the PPAP status and timeline.`;
+
+  // show streaming panel
+  box.innerHTML = `<div class="briefing">
+    <div class="bhead">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--mint)" stroke-width="1.8"/><path d="M12 8v4l2.5 2.5" stroke="var(--mint)" stroke-width="1.8" stroke-linecap="round"/></svg>
+      AEGIS ANALYST BRIEFING
+    </div>
+    <div id="briefing-text"><span class="cursor"></span></div>
+  </div>`;
+
+  const textEl = document.getElementById("briefing-text");
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 350,
+        stream: true,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    if (!resp.ok) throw new Error("API " + resp.status);
+
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let text = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = dec.decode(value);
+      // parse SSE lines
+      for (const line of chunk.split("\n")) {
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") break;
+        try {
+          const evt = JSON.parse(data);
+          if (evt.type === "content_block_delta" && evt.delta?.text) {
+            text += evt.delta.text;
+            textEl.innerHTML = escHtml(text) + '<span class="cursor"></span>';
+            // auto-scroll
+            box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+          }
+        } catch {}
+      }
+    }
+    // final — remove cursor
+    textEl.innerHTML = escHtml(text);
+
+  } catch(e) {
+    textEl.innerHTML = `<span style="color:var(--coral)">Could not generate briefing: ${e.message}. Make sure the app is running through the Claude artifact environment.</span>`;
+  }
+
+  if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Regenerate briefing`; }
+}
+
+function escHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+async function loadForecast(id){
+  try{
+    const f = await api("/api/suppliers/"+id+"/forecast");
+    const box=document.getElementById("fcbox"); if(!box) return;
+    const trendCol = f.disruption_flag ? 'var(--coral)' : f.lead_trend_pct>0 ? 'var(--amber)' : 'var(--green)';
+    // pull recent history for the sparkline context
+    const hist = f.forecast_next_8w; // forecast portion
+    box.innerHTML = `<div class="fct"><span>8-WEEK ML LEAD-TIME FORECAST</span>
+        <span style="color:${trendCol}">${f.lead_trend_pct>0?'▲':'▼'} ${Math.abs(f.lead_trend_pct)}% ${f.disruption_flag?'· DISRUPTION RISK':''}</span></div>
+      ${sparkline([f.recent_avg_lead_days,f.recent_avg_lead_days], f.forecast_next_8w, f.forecast_lower_90, f.forecast_upper_90)}
+      <div class="acc">model: ${f.model}<br>backtest MAE ${f.backtest_mae_days}d (${f.backtest_mape_pct}% MAPE) · projected ${f.projected_avg_lead_days}d <b style="color:var(--amber)">±${f.conformal_halfwidth_days}d</b> (90% conformal)</div>`;
+  }catch(e){/* leave loading state */}
+}
+
+async function pushERP(id){
+  try{ await api("/api/suppliers/"+id+"/draft-requisition",{method:"POST"}); }catch(e){}
+  const t=document.getElementById("toast"); t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2800);
+}
+
+/* ============ TABS ============ */
+let mfgLoaded = false;
+function showTab(t){
+  document.getElementById("tab-sc").style.display = t==="sc"?"block":"none";
+  document.getElementById("tab-mfg").style.display = t==="mfg"?"block":"none";
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===t));
+  if(t==="mfg" && !mfgLoaded){ bootMfg(); mfgLoaded=true; }
+}
+
+/* ============ PILLAR 3: MANUFACTURING ============ */
+const capColor = c => c==="CAPABLE" ? "var(--green)" : c==="MARGINAL" ? "var(--amber)" : "var(--coral)";
+
+async function bootMfg(){
+  try{
+    const [sum, lines] = await Promise.all([
+      api("/api/manufacturing/summary"), api("/api/manufacturing/lines")
+    ]);
+    const cards=[
+      {lbl:"Lines monitored", val:sum.lines_monitored, sub:"live process capability", bar:"var(--teal)"},
+      {lbl:"Not capable", val:sum.lines_not_capable, sub:"Cpk < 1.0 — act now", bar:"var(--coral)"},
+      {lbl:"Average Cpk", val:sum.avg_cpk, sub:"target ≥ 1.33", bar:sum.avg_cpk>=1.33?"var(--green)":"var(--amber)"},
+      {lbl:"Vision defect rate", val:sum.overall_defect_rate_pct+"%", sub:sum.total_units_inspected+" units inspected", bar:"var(--amber)"},
+    ];
+    document.getElementById("mkpis").innerHTML = cards.map(k=>`
+      <div class="kpi"><div class="bar" style="background:${k.bar}"></div>
+      <div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join("");
+
+    document.getElementById("mrows").innerHTML = lines.map(l=>`
+      <tr class="row" data-mid="${l.line_id}" onclick="selectLine('${l.line_id}')">
+        <td><div class="sup">${l.line_id}</div><div class="meta">${l.part}</div></td>
+        <td style="font-variant-numeric:tabular-nums">${l.cp}</td>
+        <td style="font-variant-numeric:tabular-nums;font-weight:700;color:${capColor(l.capability)}">${l.cpk}</td>
+        <td>${l.vision_defect_rate_pct}%<div class="meta">${l.vision_defects}/${l.vision_inspected} units</div></td>
+        <td><span style="color:${capColor(l.capability)};font-weight:700;font-size:11px">${l.capability}</span></td></tr>`).join("");
+
+    if(lines.length) selectLine(lines[0].line_id);
+  }catch(e){ console.error(e); }
+}
+
+async function selectLine(id){
+  document.querySelectorAll("tr.row").forEach(x=>x.classList.toggle("sel", x.dataset.mid===id));
+  const det=document.getElementById("mdetail");
+  det.innerHTML=`<h3>Loading…</h3>`;
+  const d = await api("/api/manufacturing/lines/"+id);
+  const c = d.capability;
+  const maxN = Math.max(...d.histogram.map(h=>h.n));
+  const bars = d.histogram.map(h=>{
+    const inSpec = h.x>=c.lsl && h.x<=c.usl;
+    return `<div class="hb" style="height:${(h.n/maxN*100)||1}%;background:${inSpec?'var(--teal)':'var(--coral)'}" title="${h.x}: ${h.n}"></div>`;
+  }).join("");
+  const types = Object.entries(d.vision.by_type).sort((a,b)=>b[1]-a[1]);
+  det.innerHTML=`
+    <h3>${d.line_id} — ${d.part}</h3>
+    <p class="where">${d.units_measured} units measured · spec ${c.lsl}–${c.usl} · target ${c.target}</p>
+    <div style="display:flex;gap:18px;margin:10px 0">
+      <div><div style="font-size:11px;color:var(--slate)">Cp</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:#fff">${c.cp}</div></div>
+      <div><div style="font-size:11px;color:var(--slate)">Cpk</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:${capColor(c.capability)}">${c.cpk}</div></div>
+      <div><div style="font-size:11px;color:var(--slate)">Est. defect rate</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:#fff">${c.est_defect_ppm.toLocaleString()}<span style="font-size:12px;color:var(--slate)"> ppm</span></div></div>
+      <div style="margin-left:auto;text-align:right"><div style="font-size:11px;color:var(--slate)">Capability</div><div style="font-weight:700;color:${capColor(c.capability)};margin-top:6px">${c.capability}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:1px;margin-top:6px">Measurement distribution (red = out of spec)
+      <span style="text-transform:none;letter-spacing:0;color:${c.is_normal?'var(--green)':'var(--amber)'};font-weight:600">· ${c.is_normal?'normal (Shapiro-Wilk p='+c.normality_p+')':'non-normal → Box-Cox corrected (p='+c.normality_p+')'}</span></div>
+    <div class="histo">${bars}</div>
+    <div class="specline"><span>← LSL ${c.lsl}</span><span>mean ${c.mean}</span><span>USL ${c.usl} →</span></div>
+
+    <div style="font-size:11px;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-top:16px;font-weight:700">Computer-vision QC</div>
+    <p class="where" style="margin-top:6px">${d.vision.inspected} inspected · ${d.vision.defects} defects (${d.vision.defect_rate_pct}%) · avg model confidence ${d.vision.avg_confidence}</p>
+    ${types.length?types.map(t=>`<div class="dtype"><span style="color:var(--ice)">${t[0].replace(/_/g,' ')}</span><span style="color:#fff;font-weight:600">${t[1]}</span></div>`).join(''):'<p class="where">No defects detected.</p>'}
+
+    <div class="reco-box"><b style="color:var(--amber)">AI recommendation:</b> ${d.recommendation}</div>`;
+}
+
+boot();
+</script>
+</body>
+</html>

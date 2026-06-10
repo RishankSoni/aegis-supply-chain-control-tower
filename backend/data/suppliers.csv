@@ -1,0 +1,21 @@
+supplier_id,name,component,category,region,geo_risk,single_source_score,financial_risk,avg_lead_days,annual_spend_musd,on_time_delivery_pct
+SUP001,NipponCore Electronics,Power semiconductors,electronics,Taiwan,88,98,57,27,28.3,93.5
+SUP002,AtlasBattery Cells,Li-ion battery cells,energy,China,70,94,54,17,71.7,78.7
+SUP003,PacRim Harness Co.,Wiring harnesses,electronics,Russia,96,45,39,13,68.2,93.0
+SUP004,UralAlloy Metals,High-grade steel,metals,Germany,22,77,55,38,28.0,90.4
+SUP005,RhineCast GmbH,Aluminium castings,metals,USA,18,60,55,22,84.4,85.1
+SUP006,BavariaPrecision,Brake actuators,mechanical,South Korea,40,33,12,25,115.0,85.1
+SUP007,SinoMagnet Ltd,Rare-earth magnets,metals,India,38,77,22,34,73.2,94.9
+SUP008,LumaDisplay,Display modules,electronics,Vietnam,45,74,46,41,65.3,98.4
+SUP009,ApexTyre,Tyres,rubber,Sweden,15,32,48,35,70.1,92.8
+SUP010,ErgoSeat,Seat assemblies,mechanical,Mexico,42,16,42,26,93.2,98.7
+SUP011,SilarTech,Power semiconductors,electronics,Japan,30,87,46,41,77.0,85.7
+SUP012,NordSteel,Li-ion battery cells,energy,Taiwan,88,84,21,34,26.7,83.6
+SUP013,TataAlloy,Wiring harnesses,electronics,China,70,64,20,22,65.0,83.1
+SUP014,VinFast Components,High-grade steel,metals,Russia,96,69,15,36,33.9,97.4
+SUP015,BajajWire,Aluminium castings,metals,Germany,22,57,9,15,29.0,78.7
+SUP016,PowerCell US,Brake actuators,mechanical,USA,18,39,25,37,33.6,82.4
+SUP017,K-Volt,Rare-earth magnets,metals,South Korea,40,93,46,43,48.7,97.2
+SUP018,DeltaForge,Display modules,electronics,India,38,65,24,21,33.3,83.2
+SUP019,MeridianChip,Tyres,rubber,Vietnam,45,37,8,39,107.9,86.4
+SUP020,CieloModules,Seat assemblies,mechanical,Sweden,15,22,27,20,62.1,79.9
